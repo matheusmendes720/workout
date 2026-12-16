@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Cinesiológico & Vetorial 3D: Full Planche & Straight-Arm Presses</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Montserrat & Roboto -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <!-- D3.js for Scientific Biomechanical Charts -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <!-- FontAwesome for Crisp Technical Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Montserrat', 'sans-serif'],
+            sans: ['Roboto', 'sans-serif'],
+          },
+          colors: {
+            hudBg: '#09121D',
+            hudPanel: '#0F1E2E',
+            hudBorder: '#1E354D',
+            vecCyan: '#00E5FF',
+            vecCrimson: '#FF2A4B',
+            vecGold: '#F5B841',
+            vecEmerald: '#10B981',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #09121D;
+      color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .hud-card {
+      background: linear-gradient(145deg, rgba(15, 30, 46, 0.94), rgba(9, 18, 29, 0.97));
+      border: 1px solid #1E354D;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 1rem;
+    }
+    .glow-cyan { box-shadow: 0 0 18px rgba(0, 229, 255, 0.22); }
+    .glow-crimson { box-shadow: 0 0 18px rgba(255, 42, 75, 0.22); }
+    .glow-gold { box-shadow: 0 0 18px rgba(245, 184, 65, 0.22); }
+
+    @keyframes pulseVector {
+      0%, 100% { stroke-dashoffset: 24; opacity: 0.85; }
+      50% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    .animated-vector {
+      stroke-dasharray: 6 4;
+      animation: pulseVector 1.8s linear infinite;
+    }
+    @keyframes lockPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(245,184,65,0.6)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(245,184,65,0.95)); }
+    }
+    .padlock-pulse {
+      transform-origin: center;
+      animation: lockPulse 2.4s ease-in-out infinite;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #09121D; }
+    ::-webkit-scrollbar-thumb { background: #1E354D; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00E5FF; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-vecCyan selection:text-hudBg">
+
+  <!-- TOP TELEMETRY HEADER -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-[#09121D]/90 border-b border-hudBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-heading tracking-widest uppercase text-vecCyan">
+          <span class="inline-block w-2 h-2 rounded-full bg-vecCyan animate-ping"></span>
+          KINESIOLOGY & BIOMECHANICAL VECTOR HUD // ELITE GYMNASTICS PROTOCOL
+        </div>
+        <h1 class="text-xl sm:text-2xl lg:text-3xl font-heading font-extrabold tracking-tight text-white mt-1">
+          ATLAS CINESIOLÓGICO 3D: <span class="text-vecCyan">FULL PLANCHE</span> & <span class="text-vecCrimson">STRAIGHT-ARM OVERLOADS</span>
+        </h1>
+      </div>
+
+      <!-- Color-Coded Master Vector Legend -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-[#0D1B2A] px-3 py-2 rounded-xl border border-hudBorder text-xs">
+        <span class="flex items-center gap-1.5 font-medium text-slate-200">
+          <span class="w-3 h-3 rounded-sm bg-vecCrimson inline-block"></span> Agonistas & Torque
+        </span>
+        <span class="flex items-center gap-1.5 font-medium text-slate-200">
+          <span class="w-3 h-3 rounded-sm bg-vecCyan inline-block"></span> Trajetória & Alavanca
+        </span>
+        <span class="flex items-center gap-1.5 font-medium text-slate-200">
+          <span class="w-3 h-3 rounded-sm bg-vecEmerald inline-block"></span> Cadeia Axial & Core
+        </span>
+        <span class="flex items-center gap-1.5 font-medium text-vecGold">
+          <i class="fa-solid fa-lock text-[11px]"></i> Lockout 180°
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- SECTION 1: INTERACTIVE 3D X-RAY / KINETIC VECTOR STUDIO (MAGNIFIED ANATOMICAL MODELS) -->
+    <section class="hud-card p-5 sm:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-hudBorder">
+        <div>
+          <span class="text-xs font-heading uppercase tracking-widest text-vecGold">01 // MODELOS ANATÔMICOS 3D & CAMADAS DE RAIO-X CINESIOLÓGICO</span>
+          <h2 class="text-xl sm:text-2xl font-heading font-bold text-white mt-1">
+            Decomposição Vetorial Ampliada & Mapa de Calor Muscular
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Selecione a vista biomecânica e ative/desative os grupos musculares, vetores de força e cadeados de bloqueio articular.
+          </p>
+        </div>
+
+        <!-- Model Switcher Tabs -->
+        <div class="flex flex-wrap gap-2" id="model-tabs">
+          <button onclick="selectModel('planche')" id="tab-planche" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-bold transition bg-vecCyan text-hudBg shadow-lg">
+            <i class="fa-solid fa-person-rays mr-1.5"></i>Full Planche Hold (Parallette)
+          </button>
+          <button onclick="selectModel('zanetti')" id="tab-zanetti" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-bold transition bg-[#0D1B2A] text-slate-300 border border-hudBorder hover:border-vecCyan">
+            <i class="fa-solid fa-dumbbell mr-1.5"></i>Zanetti Straight-Arm Press
+          </button>
+          <button onclick="selectModel('posterior')" id="tab-posterior" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-bold transition bg-[#0D1B2A] text-slate-300 border border-hudBorder hover:border-vecCyan">
+            <i class="fa-solid fa-shield-halved mr-1.5"></i>Cadeia Posterior & Escápulas
+          </button>
+        </div>
+      </div>
+
+      <!-- Layer Toggles & Magnified Interactive Canvas + Embedded 3D Reference -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <!-- Left 8 Cols: Interactive Vector X-Ray Viewport -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <!-- Layer Filter Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#09121D] p-3 rounded-xl border border-hudBorder">
+            <span class="text-xs font-heading uppercase text-slate-400 tracking-wider">Camadas Ativas:</span>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F1E2E] border border-vecCrimson/40 text-xs cursor-pointer select-none">
+                <input type="checkbox" checked onchange="toggleSvgLayer('layer-agonists', this.checked)" class="accent-[#FF2A4B]" />
+                <span class="text-slate-200 font-medium">Agonistas (Deltóide/Bíceps)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F1E2E] border border-vecCyan/40 text-xs cursor-pointer select-none">
+                <input type="checkbox" checked onchange="toggleSvgLayer('layer-scapula', this.checked)" class="accent-[#00E5FF]" />
+                <span class="text-slate-200 font-medium">Escápulas & Trajetória</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F1E2E] border border-vecEmerald/40 text-xs cursor-pointer select-none">
+                <input type="checkbox" checked onchange="toggleSvgLayer('layer-core', this.checked)" class="accent-[#10B981]" />
+                <span class="text-slate-200 font-medium">Cadeia Axial & PPT</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F1E2E] border border-vecGold/40 text-xs cursor-pointer select-none">
+                <input type="checkbox" checked onchange="toggleSvgLayer('layer-locks', this.checked)" class="accent-[#F5B841]" />
+                <span class="text-slate-200 font-medium">Cadeados 180°</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Interactive Magnified Vector X-Ray SVG Viewport -->
+          <div class="relative rounded-2xl overflow-hidden border border-hudBorder bg-[#070E17] aspect-[16/10] flex items-center justify-center">
+            <!-- Corner HUD Telemetry -->
+            <div class="absolute top-3 left-3 z-10 bg-[#09121D]/85 backdrop-blur px-3 py-1.5 rounded-lg border border-hudBorder text-[11px] font-mono text-vecCyan">
+              <span id="hud-angle-badge">PERSPECTIVA: SAGITAL LATERAL (PARALLETTE HOLD)</span>
+            </div>
+            <div class="absolute top-3 right-3 z-10 bg-[#09121D]/85 backdrop-blur px-3 py-1.5 rounded-lg border border-vecCrimson/50 text-[11px] font-mono text-vecCrimson">
+              <span id="hud-torque-badge">TORQUE GLENOUMERAL: ~185–240 N·m</span>
+            </div>
+
+            <!-- Dynamic Interactive SVG Canvas -->
+            <div id="xray-svg-container" class="w-full h-full flex items-center justify-center p-2"></div>
+
+            <!-- Bottom Interactive Inspector Strip -->
+            <div class="absolute bottom-3 inset-x-3 z-10 bg-[#09121D]/90 backdrop-blur px-4 py-2.5 rounded-xl border border-hudBorder flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div id="inspector-readout" class="text-slate-200">
+                <strong class="text-vecGold"><i class="fa-solid fa-crosshairs mr-1"></i>Ponto de Equilíbrio Máximo:</strong>
+                Centro de Massa (COM) projetado 28–34 cm à frente dos punhos; altura escapular maximizada contra a gravidade.
+              </div>
+              <span class="text-[11px] font-mono text-vecCyan shrink-0">EMGs: 92%–100% MVIC</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Hierarchical Muscle Engagement Breakdown & 3D Render Reference -->
+        <div class="lg:col-span-4 flex flex-col justify-between gap-4">
+          <div class="bg-[#09121D] rounded-2xl p-4 border border-hudBorder space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-heading font-bold text-sm uppercase tracking-wider text-white">Hierarquia de Engajamento</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-vecCrimson/20 text-vecCrimson font-bold">CONTRAÇÃO ISOMÉTRICA</span>
+            </div>
+
+            <!-- Group 1: Agonists -->
+            <div class="p-3 rounded-xl bg-[#0F1E2E] border-l-4 border-vecCrimson">
+              <div class="flex justify-between items-center text-xs font-heading font-bold text-vecCrimson">
+                <span>1. AGONISTAS PRIMÁRIOS</span>
+                <span>95–100% MVIC</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                <strong>Deltóide Anterior</strong> (flexão de ombro contra torque gravitacional) + <strong>Bíceps Braquial & Braquial</strong> (trava isométrica a 180° e estabilização da cabeça umeral).
+              </p>
+            </div>
+
+            <!-- Group 2: Scapular Stabilizers -->
+            <div class="p-3 rounded-xl bg-[#0F1E2E] border-l-4 border-vecCyan">
+              <div class="flex justify-between items-center text-xs font-heading font-bold text-vecCyan">
+                <span>2. PROTRAÇÃO & DEPRESSÃO</span>
+                <span>88–94% MVIC</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                <strong>Serrátil Anterior & Trapézio Inferior</strong> geram empuxo ativo para baixo/frente (<em>Height, Not Lean</em>), impedindo colapso escapular.
+              </p>
+            </div>
+
+            <!-- Group 3: Synergists -->
+            <div class="p-3 rounded-xl bg-[#0F1E2E] border-l-4 border-vecGold">
+              <div class="flex justify-between items-center text-xs font-heading font-bold text-vecGold">
+                <span>3. SINERGISTAS DE RIGIDEZ</span>
+                <span>60–72% MVIC</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                <strong>Peitoral Maior (Clavicular) & Tríceps (Cabeça Longa)</strong> mantêm co-contração suficiente apenas para travar a articulação úmero-ulnar sem roubar carga do deltóide.
+              </p>
+            </div>
+
+            <!-- Group 4: Posterior & Pelvic Chain -->
+            <div class="p-3 rounded-xl bg-[#0F1E2E] border-l-4 border-vecEmerald">
+              <div class="flex justify-between items-center text-xs font-heading font-bold text-vecEmerald">
+                <span>4. CADEIA POSTERIOR & PPT</span>
+                <span>82–90% MVIC</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                <strong>Eretores da Espinha, Grande Dorsal, Glúteos & Reto Abdominal</strong> sustentam a retroversão pélvica (PPT) e o alinhamento horizontal sem <em>piking</em>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Embedded Reference Card Preview -->
+          <div class="bg-[#09121D] rounded-2xl p-3 border border-hudBorder">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-heading uppercase tracking-wider text-slate-400">Síntese Visual 3D X-Ray</span>
+              <span class="text-[11px] text-vecCyan font-mono">4-LAYER SCAN</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="selectModel('zanetti')" class="group relative rounded-lg overflow-hidden border border-hudBorder hover:border-vecCrimson transition text-left p-2.5 bg-[#0F1E2E]">
+                <div class="text-[11px] font-heading font-bold text-vecCrimson group-hover:underline">Zanetti Press 3D</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Banco livre + sobrecarga distal de bíceps</div>
+              </button>
+              <button onclick="selectModel('planche')" class="group relative rounded-lg overflow-hidden border border-hudBorder hover:border-vecCyan transition text-left p-2.5 bg-[#0F1E2E]">
+                <div class="text-[11px] font-heading font-bold text-vecCyan group-hover:underline">Parallette Hold 3D</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Alavanca horizontal & empuxo máximo</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: KINESIOLOGICAL ANALYTICS (D3.JS CHARTS: TORQUE LEVERAGE & EMG HEATMAP) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Chart 1: Lever Arm vs Shoulder Torque & EMG Activation -->
+      <div class="lg:col-span-7 hud-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-xs font-heading uppercase tracking-widest text-vecCyan">02 // DINÂMICA DE ALAVANCA & ATIVAÇÃO EMG</span>
+            <h3 class="text-lg sm:text-xl font-heading font-bold text-white mt-0.5">
+              Torque no Ombro (N·m) & Estresse Tendíneo por Progressão
+            </h3>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded bg-[#09121D] border border-hudBorder text-slate-300">
+            Atleta Ref: 72 kg / 1.75 m
+          </span>
+        </div>
+        <div id="chart-leverage" class="w-full h-[300px]"></div>
+        <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+          <strong class="text-white">Análise Mecânica:</strong> A transição do <em>Advanced Tuck</em> para a <em>Straddle</em> e <em>Full Planche</em> aumenta o braço de momento em até <span class="text-vecCrimson font-bold">+68%</span>, exigindo recrutamento máximo de fibras Tipo IIx e adaptação prévia do tendão distal do bíceps via <em>Zanetti Straight-Arm Presses</em>.
+        </p>
+      </div>
+
+      <!-- Chart 2: Muscle Group Engagement Heatmap Matrix -->
+      <div class="lg:col-span-5 hud-card p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-heading uppercase tracking-widest text-vecCrimson">03 // MAPA DE CALOR CINESIOLÓGICO (% MVIC)</span>
+          <h3 class="text-lg sm:text-xl font-heading font-bold text-white mt-0.5">
+            Matriz de Contração por Cadeia Muscular
+          </h3>
+          <p class="text-xs text-slate-400 mt-1">
+            Comparação entre <em>Zanetti Dumbbell Press</em> (Overload) e <em>Full Planche Hold</em> (Isometria Máxima).
+          </p>
+        </div>
+
+        <div id="chart-heatmap" class="w-full h-[270px] my-2"></div>
+
+        <div class="bg-[#09121D] p-3 rounded-xl border border-hudBorder text-xs text-slate-300">
+          <i class="fa-solid fa-bolt text-vecGold mr-1.5"></i>
+          <strong>Transferência Neural:</strong> O <em>Zanetti Press</em> isola o pico de tensão no deltóide anterior e bíceps em ângulo específico de flexão escapular sem fadigar prematuramente a cadeia lombar.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE LEVERAGE & TONNAGE CLUSTER CALCULATOR -->
+    <section class="hud-card p-5 sm:p-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-hudBorder">
+        <div>
+          <span class="text-xs font-heading uppercase tracking-widest text-vecEmerald">04 // SIMULADOR DE ADAPTAÇÃO NEURAL & CLUSTERING</span>
+          <h2 class="text-xl sm:text-2xl font-heading font-bold text-white mt-1">
+            Calculadora de Torque Estático & Tonelagem por Cluster
+          </h2>
+        </div>
+        <div class="text-xs bg-vecEmerald/10 border border-vecEmerald/30 text-vecEmerald px-3 py-1.5 rounded-xl font-medium">
+          Regra dos 8s + Micropausas ATP-CP (15s)
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+        <!-- Input Controls -->
+        <div class="space-y-4 bg-[#09121D] p-5 rounded-2xl border border-hudBorder">
+          <div>
+            <label class="flex justify-between text-xs font-heading font-bold text-slate-300 mb-1.5">
+              <span>MASSA CORPORAL (kg)</span>
+              <span id="val-weight" class="text-vecCyan">72 kg</span>
+            </label>
+            <input type="range" id="input-weight" min="50" max="105" value="72" oninput="updateCalculator()" class="w-full accent-[#00E5FF] cursor-pointer" />
+          </div>
+
+          <div>
+            <label class="flex justify-between text-xs font-heading font-bold text-slate-300 mb-1.5">
+              <span>PROGRESSÃO ALVO</span>
+              <span id="val-prog-label" class="text-vecCrimson">Full Planche</span>
+            </label>
+            <select id="input-progression" onchange="updateCalculator()" class="w-full bg-[#0F1E2E] border border-hudBorder rounded-xl px-3 py-2 text-xs text-white focus:border-vecCyan outline-none">
+              <option value="0.16">1. Planche Lean (Braço de Alavanca Curto)</option>
+              <option value="0.22">2. Tuck Planche (COM Compacto)</option>
+              <option value="0.28">3. Advanced Tuck Planche</option>
+              <option value="0.34">4. Straddle Planche (Abertura Máxima)</option>
+              <option value="0.41" selected>5. Full Planche (Alavanca Máxima 180°)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="flex justify-between text-xs font-heading font-bold text-slate-300 mb-1.5">
+              <span>CARGA ZANETTI PRESS (Halter / Braço)</span>
+              <span id="val-dumbbell" class="text-vecGold">14 kg</span>
+            </label>
+            <input type="range" id="input-dumbbell" min="4" max="32" value="14" oninput="updateCalculator()" class="w-full accent-[#F5B841] cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Telemetry Outputs -->
+        <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-[#09121D] p-5 rounded-2xl border border-vecCrimson/40 flex flex-col justify-between">
+            <span class="text-xs font-heading uppercase text-slate-400">Torque Estático Ombro</span>
+            <div class="my-2">
+              <span id="out-torque" class="text-3xl font-heading font-extrabold text-vecCrimson">289.6</span>
+              <span class="text-sm text-slate-400 ml-1">N·m</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Força rotacional exigida dos deltóides anteriores e tendão distal do bíceps.</p>
+          </div>
+
+          <div class="bg-[#09121D] p-5 rounded-2xl border border-vecCyan/40 flex flex-col justify-between">
+            <span class="text-xs font-heading uppercase text-slate-400">Tonelagem Cluster (3x3+3)</span>
+            <div class="my-2">
+              <span id="out-tonnage" class="text-3xl font-heading font-extrabold text-vecCyan">1,008</span>
+              <span class="text-sm text-slate-400 ml-1">kg/sessão</span>
+            </div>
+            <p class="text-[11px] text-slate-400">4 séries × (3+3+3 reps com 15s intra-rest) na fase de preparação hipertrófica.</p>
+          </div>
+
+          <div class="bg-[#09121D] p-5 rounded-2xl border border-vecGold/40 flex flex-col justify-between">
+            <span class="text-xs font-heading uppercase text-slate-400">Prescrição Isométrica</span>
+            <div class="my-2">
+              <span id="out-hold" class="text-3xl font-heading font-extrabold text-vecGold">4 × 4s</span>
+              <span class="text-sm text-slate-400 ml-1">cluster</span>
+            </div>
+            <p id="out-advice" class="text-[11px] text-slate-400">Descanso de 5–8 min entre blocos para ressíntese completa de fosfocreatina.</p>
+          </div>
+
+          <!-- Logic Synthesis Bar -->
+          <div class="sm:col-span-3 bg-[#0F1E2E] p-4 rounded-xl border border-hudBorder flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="text-xs text-slate-200">
+              <span class="font-heading font-bold text-vecCyan uppercase mr-2">Meta de Adaptação Neural:</span>
+              <span id="out-neural-target">Recrutamento sincronizado de unidades motoras de alto limiar sem perda de protração escapular.</span>
+            </div>
+            <span class="text-xs font-mono bg-[#09121D] px-3 py-1.5 rounded-lg border border-vecGold/40 text-vecGold shrink-0">
+              RPE ALVO: 8.5 – 9.0
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: OLYMPIC GYMNASTICS PERIODIZATION, PRE-HAB & GREASING THE GROOVE -->
+    <section class="hud-card p-5 sm:p-8">
+      <div class="pb-5 border-b border-hudBorder">
+        <span class="text-xs font-heading uppercase tracking-widest text-vecGold">05 // LITERATURA CIENTÍFICA & PERIODIZAÇÃO OLÍMPICA (FIG / MAG)</span>
+        <h2 class="text-xl sm:text-2xl font-heading font-bold text-white mt-1">
+          Arquitetura de Condicionamento: Pré-Habilitação, Supercompensação & Peak Performance
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">
+        <!-- Phase 1: Pre-Hab & Max Pump Warmup -->
+        <div class="bg-[#09121D] rounded-2xl p-5 border border-hudBorder flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-vecGold/15 border border-vecGold/40 flex items-center justify-center text-vecGold mb-3">
+              <i class="fa-solid fa-fire-flame-curved"></i>
+            </div>
+            <span class="text-[11px] font-mono text-vecGold">FASE 01 // PRE-HAB & MAX PUMP</span>
+            <h3 class="text-base font-heading font-bold text-white mt-1">Blindagem Tendínea & Hiperemia</h3>
+            <ul class="text-xs text-slate-300 space-y-2 mt-3 list-disc list-inside">
+              <li><strong>Mobilidade Articular (12 min):</strong> Deslocamentos escapulares com elástico, flexão/extensão de punhos sob carga progressiva.</li>
+              <li><strong>Max Pump Protocol:</strong> 2×15 reps leves de <em>Zanetti Flies</em> + rosca direta supinada (RPE 6) para aumentar viscosidade sinovial e fluxo sanguíneo no tendão distal do bíceps antes de cargas máximas.</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-hudBorder text-[11px] text-slate-400 font-mono">
+            ADAPTAÇÃO COLÁGENO: 12–16 SEMANAS
+          </div>
+        </div>
+
+        <!-- Phase 2: Hypertrophy-Prep & Clustering -->
+        <div class="bg-[#09121D] rounded-2xl p-5 border border-hudBorder flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-vecCrimson/15 border border-vecCrimson/40 flex items-center justify-center text-vecCrimson mb-3">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <span class="text-[11px] font-mono text-vecCrimson">FASE 02 // HYPERTROPHY-PREP</span>
+            <h3 class="text-base font-heading font-bold text-white mt-1">Clustering de Tonelagem Isolada</h3>
+            <ul class="text-xs text-slate-300 space-y-2 mt-3 list-disc list-inside">
+              <li><strong>Zanetti Straight-Arm Press:</strong> 4 séries em <em>Cluster</em> (3+3+3 reps com 15s de micropausa) mantendo cotovelos travados a 180°.</li>
+              <li><strong>Sinergia Controlada:</strong> Peitoral superior e tríceps atuam apenas como estabilizadores de rigidez, concentrando o estresse mecânico no deltóide anterior.</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-hudBorder text-[11px] text-slate-400 font-mono">
+            CICLO ONDULATÓRIO: 3:1 (DELOAD SEM. 4)
+          </div>
+        </div>
+
+        <!-- Phase 3: Neural Adaptation & Isometric Holds -->
+        <div class="bg-[#09121D] rounded-2xl p-5 border border-hudBorder flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-vecCyan/15 border border-vecCyan/40 flex items-center justify-center text-vecCyan mb-3">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <span class="text-[11px] font-mono text-vecCyan">FASE 03 // ADAPTAÇÃO NEURAL</span>
+            <h3 class="text-base font-heading font-bold text-white mt-1">Isometria de Altura Máxima</h3>
+            <ul class="text-xs text-slate-300 space-y-2 mt-3 list-disc list-inside">
+              <li><strong>Equilíbrio & Altura:</strong> Empurrar as paralelas contra o solo (protração + depressão) para maximizar a distância do quadril ao chão.</li>
+              <li><strong>Alta Intensidade:</strong> Isometrias curtas de 3–5s (85–95% intensidade) com 6 min de descanso para evitar queda da retroversão pélvica (PPT).</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-hudBorder text-[11px] text-slate-400 font-mono">
+            RECUPERAÇÃO SNC: 48–72 HORAS
+          </div>
+        </div>
+
+        <!-- Phase 4: Olympic Greasing the Groove & Routines -->
+        <div class="bg-[#09121D] rounded-2xl p-5 border border-hudBorder flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-vecEmerald/15 border border-vecEmerald/40 flex items-center justify-center text-vecEmerald mb-3">
+              <i class="fa-solid fa-medal"></i>
+            </div>
+            <span class="text-[11px] font-mono text-vecEmerald">FASE 04 // OLYMPIC PEAK (GTG)</span>
+            <h3 class="text-base font-heading font-bold text-white mt-1">Greasing the Groove & Rotinas MAG</h3>
+            <ul class="text-xs text-slate-300 space-y-2 mt-3 list-disc list-inside">
+              <li><strong>Greasing the Groove (GTG):</strong> Exposições sub-máximas diárias (2–3s limpos, RPE 6.5) com frescor neural absoluto para mielinização motora.</li>
+              <li><strong>Conexões FIG:</strong> Transição <em>L-Sit → Press to Handstand → Straddle/Full Planche Hold (2s validados) → Maltese/Iron Cross</em>.</li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-hudBorder text-[11px] text-slate-400 font-mono">
+            TAPERING PRÉ-COMPETIÇÃO: -50% VOLUME
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-hudBorder text-center text-xs text-slate-500">
+    Atlas Cinesiológico & Vetorial 3D — Síntese Biomecânica para Ginástica Artística Masculina (MAG) e Calistenia Avançada.
+  </footer>
+
+  <!-- INTERACTIVE LOGIC & D3.JS VISUALIZATIONS -->
+  <script>
+    // 1. Magnified 3D-Style X-Ray Vector SVG Templates
+    const svgModels = {
+      planche: {
+        angleBadge: "PERSPECTIVA: SAGITAL LATERAL (PARALLETTE FULL PLANCHE HOLD)",
+        torqueBadge: "TORQUE GLENOUMERAL: 289.6 N·m // ALTURA MAXIMIZADA",
+        readout: "<strong class='text-vecGold'><i class='fa-solid fa-crosshairs mr-1'></i>Ponto de Equilíbrio Máximo:</strong> COM alinhado verticalmente sobre os punhos; protração + depressão escapular elevam o tronco 14 cm acima da linha neutra.",
+        svg: `
+          <svg viewBox="0 0 820 440" class="w-full h-full max-h-[410px]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="crimsonGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FF2A4B" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#FF2A4B" stop-opacity="0.1"/>
+              </radialGradient>
+              <radialGradient id="cyanGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#00E5FF" stop-opacity="0.05"/>
+              </radialGradient>
+              <marker id="arrowCrimson" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#FF2A4B"/>
+              </marker>
+              <marker id="arrowCyan" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#00E5FF"/>
+              </marker>
+              <marker id="arrowEmerald" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#10B981"/>
+              </marker>
+            </defs>
+
+            <!-- Floor & Parallette Reference -->
+            <line x1="60" y1="390" x2="760" y2="390" stroke="#1E354D" stroke-width="2"/>
+            <rect x="470" y="340" width="90" height="12" rx="6" fill="#334155" stroke="#64748B"/>
+            <rect x="485" y="352" width="12" height="38" fill="#1E293B"/>
+            <rect x="535" y="352" width="12" height="38" fill="#1E293B"/>
+
+            <!-- Ground Height Measurement Line -->
+            <line x1="150" y1="215" x2="150" y2="390" stroke="#00E5FF" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <text x="158" y="310" fill="#00E5FF" font-size="11" font-family="monospace">ALTURA MÁXIMA DO SOLO (H-MAX)</text>
+
+            <!-- Skeleton / X-Ray Silhouette (Full Horizontal Planche) -->
+            <g opacity="0.92">
+              <!-- Head -->
+              <circle cx="645" cy="195" r="24" fill="#13263A" stroke="#64748B" stroke-width="2"/>
+              <!-- Torso X-Ray -->
+              <path d="M430,192 Q525,162 615,192 L610,224 Q525,215 430,218 Z" fill="#13263A" stroke="#475569" stroke-width="2"/>
+              <!-- Pelvis & Legs Extended 180 deg -->
+              <path d="M430,194 L125,204 L125,222 L430,218 Z" fill="#13263A" stroke="#475569" stroke-width="2"/>
+              <!-- Straight Arm (Humerus + Radius/Ulna) -->
+              <line x1="575" y1="205" x2="515" y2="340" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round"/>
+              <line x1="575" y1="205" x2="515" y2="340" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+            </g>
+
+            <!-- LAYER: CORE & POSTERIOR CHAIN (EMERALD) -->
+            <g id="layer-core">
+              <path d="M430,195 Q320,192 160,206" fill="none" stroke="#10B981" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+              <!-- PPT Pelvic Rotation Vector -->
+              <path d="M445,172 A26,26 0 0,0 412,188" fill="none" stroke="#10B981" stroke-width="3" marker-end="url(#arrowEmerald)"/>
+              <line x1="410" y1="212" x2="230" y2="212" stroke="#10B981" stroke-width="2.5" class="animated-vector" marker-end="url(#arrowEmerald)"/>
+              <rect x="210" y="135" width="195" height="36" rx="6" fill="#09121D" stroke="#10B981" stroke-width="1"/>
+              <text x="220" y="151" fill="#10B981" font-size="10" font-weight="bold" font-family="Montserrat">CADEIA POSTERIOR & PPT</text>
+              <text x="220" y="164" fill="#CBD5E1" font-size="9.5">Retroversão Pélvica + Lombar Travada</text>
+            </g>
+
+            <!-- LAYER: SCAPULAR PROTRACTION & TRAJECTORY (CYAN) -->
+            <g id="layer-scapula">
+              <!-- Protracted Scapula Dome -->
+              <ellipse cx="568" cy="188" rx="34" ry="18" fill="url(#cyanGlow)" stroke="#00E5FF" stroke-width="1.5"/>
+              <!-- Downward & Forward Ground Reaction Force -->
+              <line x1="575" y1="205" x2="520" y2="328" stroke="#00E5FF" stroke-width="3.5" class="animated-vector" marker-end="url(#arrowCyan)"/>
+              <!-- Upward Height Vector -->
+              <line x1="568" y1="180" x2="568" y2="105" stroke="#00E5FF" stroke-width="3.5" marker-end="url(#arrowCyan)"/>
+              <!-- Lever Arm Horizontal Vector -->
+              <line x1="515" y1="255" x2="365" y2="255" stroke="#00E5FF" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrowCyan)"/>
+              <circle cx="365" cy="255" r="7" fill="#F5B841" stroke="#09121D" stroke-width="2"/>
+              <text x="342" y="275" fill="#F5B841" font-size="10" font-weight="bold">COM (Centro Massa)</text>
+
+              <rect x="585" y="75" width="210" height="38" rx="6" fill="#09121D" stroke="#00E5FF" stroke-width="1"/>
+              <text x="595" y="92" fill="#00E5FF" font-size="10" font-weight="bold" font-family="Montserrat">EMPUXO ESCAPULAR (HEIGHT)</text>
+              <text x="595" y="105" fill="#CBD5E1" font-size="9.5">Serrátil Anterior + Trapézio Inferior</text>
+            </g>
+
+            <!-- LAYER: AGONISTS DELTOID & BICEPS TENSION (CRIMSON) -->
+            <g id="layer-agonists">
+              <!-- Anterior Deltoid & Biceps Heatmap -->
+              <ellipse cx="578" cy="212" rx="22" ry="16" fill="url(#crimsonGlow)"/>
+              <line x1="576" y1="215" x2="545" y2="276" stroke="#FF2A4B" stroke-width="11" stroke-linecap="round" opacity="0.85"/>
+              <!-- Torque Vector -->
+              <path d="M608,215 Q635,245 612,282" fill="none" stroke="#FF2A4B" stroke-width="3.5" marker-end="url(#arrowCrimson)"/>
+              <rect x="615" y="292" width="190" height="40" rx="6" fill="#09121D" stroke="#FF2A4B" stroke-width="1"/>
+              <text x="625" y="309" fill="#FF2A4B" font-size="10" font-weight="bold" font-family="Montserrat">TENSÃO MÁXIMA (98% MVIC)</text>
+              <text x="625" y="322" fill="#CBD5E1" font-size="9.5">Deltóide Anterior + Tendão Bíceps</text>
+            </g>
+
+            <!-- LAYER: PADLOCKS 180 DEG LOCKOUT (GOLD) -->
+            <g id="layer-locks">
+              <!-- Elbow Lock -->
+              <g class="padlock-pulse" transform="translate(532, 262)">
+                <rect x="0" y="8" width="20" height="16" rx="3" fill="#F5B841" stroke="#09121D" stroke-width="1.5"/>
+                <path d="M5,8 V4 A5,5 0 0,1 15,4 V8" fill="none" stroke="#F5B841" stroke-width="2.5"/>
+                <circle cx="10" cy="16" r="2" fill="#09121D"/>
+              </g>
+              <text x="415" y="298" fill="#F5B841" font-size="10" font-weight="bold">LOCKOUT 180°</text>
+
+              <!-- Wrist Lock -->
+              <g class="padlock-pulse" transform="translate(505, 326)">
+                <rect x="0" y="8" width="18" height="14" rx="3" fill="#F5B841" stroke="#09121D" stroke-width="1.5"/>
+                <path d="M4,8 V4 A5,5 0 0,1 14,4 V8" fill="none" stroke="#F5B841" stroke-width="2.5"/>
+              </g>
+            </g>
+          </svg>
+        `
+      },
+      zanetti: {
+        angleBadge: "PERSPECTIVA: BANCO INCLINADO 30° (ZANETTI STRAIGHT-ARM PRESS)",
+        torqueBadge: "OVERLOAD TENDÍNEO: CLUSTERING 3+3+3 REPS",
+        readout: "<strong class='text-vecCrimson'><i class='fa-solid fa-dumbbell mr-1'></i>Sobrecarga Isolada (Hypertrophy-Prep):</strong> Braços estendidos a 180° elevam os halteres contra a gravidade; peitoral e tríceps estabilizam enquanto deltóide frontal e bíceps absorvem o pico excêntrico/isométrico.",
+        svg: `
+          <svg viewBox="0 0 820 440" class="w-full h-full max-h-[410px]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="zArrowCrimson" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#FF2A4B"/>
+              </marker>
+              <marker id="zArrowCyan" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#00E5FF"/>
+              </marker>
+              <marker id="zArrowEmerald" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#10B981"/>
+              </marker>
+            </defs>
+
+            <!-- Incline Bench Structure -->
+            <line x1="120" y1="395" x2="700" y2="395" stroke="#1E354D" stroke-width="2"/>
+            <path d="M230,340 L440,210 L452,226 L242,356 Z" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+            <line x1="270" y1="340" x2="270" y2="395" stroke="#475569" stroke-width="6"/>
+            <line x1="410" y1="245" x2="410" y2="395" stroke="#475569" stroke-width="6"/>
+
+            <!-- Athlete Torso on Incline Bench -->
+            <circle cx="475" cy="182" r="22" fill="#13263A" stroke="#64748B" stroke-width="2"/>
+            <path d="M265,320 L445,205 L460,228 L280,342 Z" fill="#13263A" stroke="#64748B" stroke-width="2"/>
+            <!-- Legs planted -->
+            <path d="M265,330 L185,330 L170,392" fill="none" stroke="#475569" stroke-width="14" stroke-linecap="round"/>
+
+            <!-- Straight Arm Holding Dumbbell -->
+            <line x1="435" y1="220" x2="585" y2="220" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round"/>
+            <!-- Dumbbell -->
+            <rect x="578" y="192" width="16" height="56" rx="4" fill="#64748B" stroke="#F8FAFC" stroke-width="1.5"/>
+            <rect x="596" y="200" width="10" height="40" rx="3" fill="#475569"/>
+
+            <!-- LAYER: CORE & SCAPULAR BENCH ANCHOR (EMERALD) -->
+            <g id="layer-core">
+              <line x1="275" y1="322" x2="435" y2="218" stroke="#10B981" stroke-width="6" opacity="0.8"/>
+              <line x1="360" y1="265" x2="335" y2="295" stroke="#10B981" stroke-width="2.5" marker-end="url(#zArrowEmerald)"/>
+              <rect x="115" y="195" width="205" height="38" rx="6" fill="#09121D" stroke="#10B981" stroke-width="1"/>
+              <text x="125" y="212" fill="#10B981" font-size="10" font-weight="bold" font-family="Montserrat">ANCORAGEM ESCAPULAR & CORE</text>
+              <text x="125" y="225" fill="#CBD5E1" font-size="9.5">Dorsal & Lombar estabilizam o banco</text>
+            </g>
+
+            <!-- LAYER: LIFTING ARC TRAJECTORY (CYAN) -->
+            <g id="layer-scapula">
+              <path d="M540,315 A145,145 0 0,0 585,220" fill="none" stroke="#00E5FF" stroke-width="3.5" class="animated-vector" marker-end="url(#zArrowCyan)"/>
+              <rect x="560" y="110" width="215" height="38" rx="6" fill="#09121D" stroke="#00E5FF" stroke-width="1"/>
+              <text x="570" y="127" fill="#00E5FF" font-size="10" font-weight="bold" font-family="Montserrat">VETOR DE ELEVAÇÃO FRONTAL</text>
+              <text x="570" y="140" fill="#CBD5E1" font-size="9.5">Trajetória Concêntrica + Pico Isométrico</text>
+            </g>
+
+            <!-- LAYER: AGONISTS DELTOID + BICEPS + SYNERGISTS (CRIMSON) -->
+            <g id="layer-agonists">
+              <circle cx="435" cy="220" r="20" fill="#FF2A4B" opacity="0.75"/>
+              <line x1="440" y1="216" x2="508" y2="216" stroke="#FF2A4B" stroke-width="11" stroke-linecap="round"/>
+              <!-- Gravity downward vector on dumbbell -->
+              <line x1="586" y1="252" x2="586" y2="335" stroke="#FF2A4B" stroke-width="3.5" marker-end="url(#zArrowCrimson)"/>
+              <rect x="545" y="345" width="230" height="40" rx="6" fill="#09121D" stroke="#FF2A4B" stroke-width="1"/>
+              <text x="555" y="362" fill="#FF2A4B" font-size="10" font-weight="bold" font-family="Montserrat">CARGA GRAVITACIONAL & TENDÃO</text>
+              <text x="555" y="375" fill="#CBD5E1" font-size="9.5">Deltóide Frontal + Bíceps (Peito/Tríceps Sinerg.)</text>
+            </g>
+
+            <!-- LAYER: PADLOCKS 180 DEG (GOLD) -->
+            <g id="layer-locks">
+              <g class="padlock-pulse" transform="translate(502, 185)">
+                <rect x="0" y="8" width="20" height="16" rx="3" fill="#F5B841" stroke="#09121D" stroke-width="1.5"/>
+                <path d="M5,8 V4 A5,5 0 0,1 15,4 V8" fill="none" stroke="#F5B841" stroke-width="2.5"/>
+              </g>
+              <text x="472" y="176" fill="#F5B841" font-size="10" font-weight="bold">COTOVELO TRAVADO 180°</text>
+            </g>
+          </svg>
+        `
+      },
+      posterior: {
+        angleBadge: "PERSPECTIVA: VISTA POSTERIOR (HIERARQUIA DE VETORES ESCAPULARES)",
+        torqueBadge: "CO-CONTRAÇÃO AXIAL & DEPRESSÃO ESCAPULAR",
+        readout: "<strong class='text-vecCyan'><i class='fa-solid fa-shield-halved mr-1'></i>Estabilização Posterior Oposta ao Empurre:</strong> Grande dorsal e trapézio inferior tracionam as escápulas para baixo (azul), enquanto eretores da espinha sustentam a coluna neutra (verde).",
+        svg: `
+          <svg viewBox="0 0 820 440" class="w-full h-full max-h-[410px]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="pArrowCrimson" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#FF2A4B"/>
+              </marker>
+              <marker id="pArrowCyan" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#00E5FF"/>
+              </marker>
+              <marker id="pArrowEmerald" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#10B981"/>
+              </marker>
+            </defs>
+
+            <!-- Posterior Torso & Straight Arms Outline -->
+            <path d="M375,55 L445,55 L465,95 L545,115 L575,245 L585,375 L550,375 L535,245 L515,155 L485,280 L475,375 L345,375 L335,280 L305,155 L285,245 L270,375 L235,375 L245,245 L275,115 L355,95 Z" fill="#13263A" stroke="#64748B" stroke-width="2"/>
+
+            <!-- LAYER: AXIAL SPINE & LUMBAR STABILIZATION (EMERALD) -->
+            <g id="layer-core">
+              <rect x="388" y="105" width="14" height="245" rx="4" fill="#10B981" opacity="0.75"/>
+              <rect x="418" y="105" width="14" height="245" rx="4" fill="#10B981" opacity="0.75"/>
+              <line x1="395" y1="260" x2="395" y2="115" stroke="#10B981" stroke-width="3.5" class="animated-vector" marker-end="url(#pArrowEmerald)"/>
+              <line x1="425" y1="260" x2="425" y2="115" stroke="#10B981" stroke-width="3.5" class="animated-vector" marker-end="url(#pArrowEmerald)"/>
+              <rect x="315" y="382" width="190" height="36" rx="6" fill="#09121D" stroke="#10B981" stroke-width="1"/>
+              <text x="325" y="398" fill="#10B981" font-size="10" font-weight="bold" font-family="Montserrat">TRAÇÃO AXIAL & LOMBAR</text>
+              <text x="325" y="411" fill="#CBD5E1" font-size="9.5">Eretores da Espinha + Quadrado Lombar</text>
+            </g>
+
+            <!-- LAYER: SCAPULAR DEPRESSION & LATS (CYAN) -->
+            <g id="layer-scapula">
+              <path d="M325,130 L380,130 L375,245 L335,220 Z" fill="#00E5FF" opacity="0.45"/>
+              <path d="M495,130 L440,130 L445,245 L485,220 Z" fill="#00E5FF" opacity="0.45"/>
+              <line x1="352" y1="125" x2="352" y2="235" stroke="#00E5FF" stroke-width="3.5" class="animated-vector" marker-end="url(#pArrowCyan)"/>
+              <line x1="468" y1="125" x2="468" y2="235" stroke="#00E5FF" stroke-width="3.5" class="animated-vector" marker-end="url(#pArrowCyan)"/>
+              <rect x="595" y="95" width="205" height="40" rx="6" fill="#09121D" stroke="#00E5FF" stroke-width="1"/>
+              <text x="605" y="112" fill="#00E5FF" font-size="10" font-weight="bold" font-family="Montserrat">DEPRESSÃO ESCAPULAR</text>
+              <text x="605" y="125" fill="#CBD5E1" font-size="9.5">Grande Dorsal + Trapézio Inferior</text>
+            </g>
+
+            <!-- LAYER: DELTOIDS & BICEPS TORQUE (CRIMSON) -->
+            <g id="layer-agonists">
+              <ellipse cx="282" cy="132" rx="26" ry="22" fill="#FF2A4B" opacity="0.8"/>
+              <ellipse cx="538" cy="132" rx="26" ry="22" fill="#FF2A4B" opacity="0.8"/>
+              <line x1="270" y1="165" x2="255" y2="235" stroke="#FF2A4B" stroke-width="10" stroke-linecap="round"/>
+              <line x1="550" y1="165" x2="565" y2="235" stroke="#FF2A4B" stroke-width="10" stroke-linecap="round"/>
+              <!-- Rotation torque arrows -->
+              <path d="M230,225 A32,16 0 0,0 285,225" fill="none" stroke="#FF2A4B" stroke-width="3" marker-end="url(#pArrowCrimson)"/>
+              <path d="M590,225 A32,16 0 0,1 535,225" fill="none" stroke="#FF2A4B" stroke-width="3" marker-end="url(#pArrowCrimson)"/>
+              <rect x="20" y="95" width="195" height="40" rx="6" fill="#09121D" stroke="#FF2A4B" stroke-width="1"/>
+              <text x="30" y="112" fill="#FF2A4B" font-size="10" font-weight="bold" font-family="Montserrat">AGONISTAS & TORQUE</text>
+              <text x="30" y="125" fill="#CBD5E1" font-size="9.5">Deltóides + Bíceps Braquial</text>
+            </g>
+
+            <!-- LAYER: PADLOCKS (GOLD) -->
+            <g id="layer-locks">
+              <g class="padlock-pulse" transform="translate(246, 232)">
+                <rect x="0" y="7" width="18" height="14" rx="3" fill="#F5B841" stroke="#09121D" stroke-width="1.5"/>
+                <path d="M4,7 V3 A5,5 0 0,1 14,3 V7" fill="none" stroke="#F5B841" stroke-width="2"/>
+              </g>
+              <g class="padlock-pulse" transform="translate(556, 232)">
+                <rect x="0" y="7" width="18" height="14" rx="3" fill="#F5B841" stroke="#09121D" stroke-width="1.5"/>
+                <path d="M4,7 V3 A5,5 0 0,1 14,3 V7" fill="none" stroke="#F5B841" stroke-width="2"/>
+              </g>
+            </g>
+          </svg>
+        `
+      }
+    };
+
+    function selectModel(key) {
+      const m = svgModels[key];
+      document.getElementById('xray-svg-container').innerHTML = m.svg;
+      document.getElementById('hud-angle-badge').textContent = m.angleBadge;
+      document.getElementById('hud-torque-badge').textContent = m.torqueBadge;
+      document.getElementById('inspector-readout').innerHTML = m.readout;
+
+      ['planche', 'zanetti', 'posterior'].forEach(id => {
+        const btn = document.getElementById('tab-' + id);
+        if (id === key) {
+          btn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-bold transition bg-vecCyan text-hudBg shadow-lg";
+        } else {
+          btn.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-heading font-bold transition bg-[#0D1B2A] text-slate-300 border border-hudBorder hover:border-vecCyan";
+        }
+      });
+    }
+
+    function toggleSvgLayer(layerId, isVisible) {
+      const el = document.getElementById(layerId);
+      if (el) el.style.display = isVisible ? 'inline' : 'none';
+    }
+
+    // 2. D3.js Chart 1: Shoulder Torque & Tendon Stress across Planche Progressions
+    function renderLeverageChart() {
+      const container = document.getElementById('chart-leverage');
+      container.innerHTML = '';
+      const width = container.clientWidth || 560;
+      const height = 290;
+      const margin = { top: 24, right: 24, bottom: 42, left: 48 };
+
+      const data = [
+        { stage: 'Planche Lean', torque: 112, tendonStress: 48 },
+        { stage: 'Tuck Planche', torque: 155, tendonStress: 64 },
+        { stage: 'Adv. Tuck', torque: 198, tendonStress: 76 },
+        { stage: 'Straddle', torque: 242, tendonStress: 89 },
+        { stage: 'Full Planche', torque: 290, tendonStress: 100 }
+      ];
+
+      const svg = d3.select(container)
+        .append('svg')
+        .attr('viewBox', `0 0 ${width} ${height}`)
+        .attr('class', 'w-full h-full');
+
+      const x = d3.scaleBand()
+        .domain(data.map(d => d.stage))
+        .range([margin.left, width - margin.right])
+        .padding(0.32);
+
+      const y = d3.scaleLinear()
+        .domain([0, 320])
+        .range([height - margin.bottom, margin.top]);
+
+      // Grid lines
+      svg.append('g')
+        .attr('transform', `translate(${margin.left},0)`)
+        .call(d3.axisLeft(y).ticks(5).tickSize(-(width - margin.left - margin.right)).tickFormat(''))
+        .selectAll('line')
+        .attr('stroke', '#1E354D')
+        .attr('stroke-dasharray', '3,3');
+
+      svg.selectAll('.domain').remove();
+
+      // Bars (Torque N.m)
+      svg.selectAll('.bar')
+        .data(data)
+        .enter()
+        .append('rect')
+        .attr('x', d => x(d.stage))
+        .attr('y', d => y(d.torque))
+        .attr('width', x.bandwidth())
+        .attr('height', d => height - margin.bottom - y(d.torque))
+        .attr('rx', 6)
+        .attr('fill', (d, i) => i === 4 ? '#FF2A4B' : '#00E5FF')
+        .attr('opacity', 0.85);
+
+      // Value labels
+      svg.selectAll('.label')
+        .data(data)
+        .enter()
+        .append('text')
+        .attr('x', d => x(d.stage) + x.bandwidth() / 2)
+        .attr('y', d => y(d.torque) - 7)
+        .attr('text-anchor', 'middle')
+        .attr('fill', '#F8FAFC')
+        .attr('font-size', '11px')
+        .attr('font-weight', 'bold')
+        .text(d => `${d.torque} N·m`);
+
+      // X Axis
+      svg.append('g')
+        .attr('transform', `translate(0,${height - margin.bottom})`)
+        .call(d3.axisBottom(x))
+        .selectAll('text')
+        .attr('fill', '#CBD5E1')
+        .attr('font-size', '11px');
+
+      // Y Axis
+      svg.append('g')
+        .attr('transform', `translate(${margin.left},0)`)
+        .call(d3.axisLeft(y).ticks(5))
+        .selectAll('text')
+        .attr('fill', '#94A3B8')
+        .attr('font-size', '10px');
+    }
+
+    // 3. D3.js Chart 2: Muscle Engagement Heatmap (% MVIC)
+    function renderHeatmapChart() {
+      const container = document.getElementById('chart-heatmap');
+      container.innerHTML = '';
+      const width = container.clientWidth || 420;
+      const height = 265;
+      const margin = { top: 32, right: 16, bottom: 20, left: 135 };
+
+      const muscles = [
+        'Deltóide Anterior',
+        'Bíceps / Braquial',
+        'Serrátil Anterior',
+        'Trapézio Inferior',
+        'Peitoral / Tríceps',
+        'Eretores / Core PPT'
+      ];
+      const moves = ['Zanetti Press', 'Full Planche'];
+      const values = [
+        { m: 'Deltóide Anterior', c: 'Zanetti Press', v: 96 },
+        { m: 'Deltóide Anterior', c: 'Full Planche', v: 100 },
+        { m: 'Bíceps / Braquial', c: 'Zanetti Press', v: 91 },
+        { m: 'Bíceps / Braquial', c: 'Full Planche', v: 94 },
+        { m: 'Serrátil Anterior', c: 'Zanetti Press', v: 74 },
+        { m: 'Serrátil Anterior', c: 'Full Planche', v: 95 },
+        { m: 'Trapézio Inferior', c: 'Zanetti Press', v: 78 },
+        { m: 'Trapézio Inferior', c: 'Full Planche', v: 90 },
+        { m: 'Peitoral / Tríceps', c: 'Zanetti Press', v: 64 },
+        { m: 'Peitoral / Tríceps', c: 'Full Planche', v: 68 },
+        { m: 'Eretores / Core PPT', c: 'Zanetti Press', v: 72 },
+        { m: 'Eretores / Core PPT', c: 'Full Planche', v: 92 }
+      ];
+
+      const svg = d3.select(container)
+        .append('svg')
+        .attr('viewBox', `0 0 ${width} ${height}`)
+        .attr('class', 'w-full h-full');
+
+      const x = d3.scaleBand().domain(moves).range([margin.left, width - margin.right]).padding(0.12);
+      const y = d3.scaleBand().domain(muscles).range([margin.top, height - margin.bottom]).padding(0.14);
+
+      const colorScale = d3.scaleLinear()
+        .domain([60, 80, 100])
+        .range(['#00E5FF', '#F5B841', '#FF2A4B']);
+
+      svg.selectAll('rect.cell')
+        .data(values)
+        .enter()
+        .append('rect')
+        .attr('x', d => x(d.c))
+        .attr('y', d => y(d.m))
+        .attr('width', x.bandwidth())
+        .attr('height', y.bandwidth())
+        .attr('rx', 6)
+        .attr('fill', d => colorScale(d.v))
+        .attr('opacity', 0.88);
+
+      svg.selectAll('text.val')
+        .data(values)
+        .enter()
+        .append('text')
+        .attr('x', d => x(d.c) + x.bandwidth() / 2)
+        .attr('y', d => y(d.m) + y.bandwidth() / 2 + 4)
+        .attr('text-anchor', 'middle')
+        .attr('fill', '#09121D')
+        .attr('font-weight', '800')
+        .attr('font-size', '11px')
+        .text(d => `${d.v}%`);
+
+      // Column headers
+      svg.selectAll('text.col')
+        .data(moves)
+        .enter()
+        .append('text')
+        .attr('x', d => x(d) + x.bandwidth() / 2)
+        .attr('y', 20)
+        .attr('text-anchor', 'middle')
+        .attr('fill', '#F8FAFC')
+        .attr('font-weight', 'bold')
+        .attr('font-size', '11px')
+        .text(d => d);
+
+      // Row labels
+      svg.selectAll('text.row')
+        .data(muscles)
+        .enter()
+        .append('text')
+        .attr('x', margin.left - 8)
+        .attr('y', d => y(d) + y.bandwidth() / 2 + 4)
+        .attr('text-anchor', 'end')
+        .attr('fill', '#CBD5E1')
+        .attr('font-size', '11px')
+        .text(d => d);
+    }
+
+    // 4. Interactive Torque & Cluster Tonnage Calculator
+    function updateCalculator() {
+      const weight = parseFloat(document.getElementById('input-weight').value);
+      const leverFactor = parseFloat(document.getElementById('input-progression').value);
+      const progSelect = document.getElementById('input-progression');
+      const progText = progSelect.options[progSelect.selectedIndex].text.split('. ')[1].split(' (')[0];
+      const dumbbell = parseFloat(document.getElementById('input-dumbbell').value);
+
+      document.getElementById('val-weight').textContent = `${weight} kg`;
+      document.getElementById('val-prog-label').textContent = progText;
+      document.getElementById('val-dumbbell').textContent = `${dumbbell} kg`;
+
+      // Torque = Mass (kg) * g (9.81) * Effective Lever Arm (m)
+      const torque = (weight * 9.81 * leverFactor).toFixed(1);
+      // Cluster Tonnage: 4 sets * (3+3+3 reps = 9 reps) * 2 arms * dumbbell weight
+      const tonnage = Math.round(4 * 9 * 2 * dumbbell);
+
+      document.getElementById('out-torque').textContent = torque;
+      document.getElementById('out-tonnage').textContent = tonnage.toLocaleString('pt-BR');
+
+      if (leverFactor >= 0.34) {
+        document.getElementById('out-hold').textContent = "4 × 4s";
+        document.getElementById('out-neural-target').textContent = "Fibras Tipo IIx máximas + elástico leve (5–15 kg) apenas nas séries de volume pós-skill.";
+      } else {
+        document.getElementById('out-hold').textContent = "4 × 7s";
+        document.getElementById('out-neural-target').textContent = "Consolidar 8s limpos com protração escapular e retroversão pélvica antes de avançar o braço de alavanca.";
+      }
+    }
+
+    // Initialize on load and handle responsive resize
+    window.addEventListener('DOMContentLoaded', () => {
+      selectModel('planche');
+      renderLeverageChart();
+      renderHeatmapChart();
+      updateCalculator();
+    });
+
+    window.addEventListener('resize', () => {
+      renderLeverageChart();
+      renderHeatmapChart();
+    });
+  </script>
+</body>
+</html>

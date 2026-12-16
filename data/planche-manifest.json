@@ -1,0 +1,368 @@
+{
+  "version": "1.0.0",
+  "title": "Atlas Cinesiológico & Vetorial 3D: Full Planche & Straight-Arm Presses",
+  "assetsMode": "procedural",
+  "attribution": {
+    "source": "Open Anatomy 3D / Z-Anatomy compatible mesh naming",
+    "license": "CC BY 4.0 / CC BY-SA 4.0",
+    "notes": "Set assetsMode to 'glb' after exporting Meshopt-compressed .glb layers into assets/models/."
+  },
+  "layers": {
+    "L0_skeleton": {
+      "id": "L0_skeleton",
+      "label": "L0 Esqueleto",
+      "modelUrl": "assets/models/skeleton.glb",
+      "defaultVisible": true,
+      "defaultOpacity": 0.92,
+      "accent": "#CBD5E1"
+    },
+    "L1_joints": {
+      "id": "L1_joints",
+      "label": "L1 Articulações/Tendões",
+      "modelUrl": "assets/models/joints.glb",
+      "defaultVisible": true,
+      "defaultOpacity": 0.88,
+      "accent": "#F5B841"
+    },
+    "L2_deep": {
+      "id": "L2_deep",
+      "label": "L2 Estabilizadores",
+      "modelUrl": "assets/models/muscles-deep.glb",
+      "defaultVisible": true,
+      "defaultOpacity": 0.85,
+      "accent": "#10B981"
+    },
+    "L3_superficial": {
+      "id": "L3_superficial",
+      "label": "L3 Agonistas",
+      "modelUrl": "assets/models/muscles-superficial.glb",
+      "defaultVisible": true,
+      "defaultOpacity": 0.9,
+      "accent": "#FF2A4B"
+    }
+  },
+  "anatomyCatalog": {
+    "Clavicle": {
+      "name": "Clavícula",
+      "layer": "L0_skeleton",
+      "role": "Transmite compressão axial do membro superior ao esterno durante protração escapular."
+    },
+    "Scapula": {
+      "name": "Escápula",
+      "layer": "L0_skeleton",
+      "role": "Base dinâmica de protração e depressão ativa (Height, Not Lean) contra a gravidade."
+    },
+    "Humerus": {
+      "name": "Úmero",
+      "layer": "L0_skeleton",
+      "role": "Alavanca rígida sob torque de flexão glenoumeral de 185–290 N·m em rotação externa."
+    },
+    "Radius_Ulna": {
+      "name": "Rádio & Ulna",
+      "layer": "L0_skeleton",
+      "role": "Coluna de compressão antebraquial alinhada em supinação/neutra com bloqueio de 180°."
+    },
+    "Spine": {
+      "name": "Coluna Vertebral (Torácica/Lombar)",
+      "layer": "L0_skeleton",
+      "role": "Mantém cifose torácica controlada para protração e estabilidade neutra lombar."
+    },
+    "Pelvis": {
+      "name": "Pelve (Retroversão PPT)",
+      "layer": "L0_skeleton",
+      "role": "Bloqueio em Posterior Pelvic Tilt (PPT) integrando tronco e membros inferiores."
+    },
+    "Carpals": {
+      "name": "Carpos & Punhos",
+      "layer": "L0_skeleton",
+      "role": "Interface de transferência da Força de Reação do Solo (GRF) sobre as parallettes."
+    },
+    "Glenohumeral_capsule": {
+      "name": "Cápsula Glenoumeral",
+      "layer": "L1_joints",
+      "role": "Estabilização passiva e proprioceptiva da cabeça umeral sob cisalhamento anterior."
+    },
+    "Distal_biceps_tendon": {
+      "name": "Tendão Distal do Bíceps",
+      "layer": "L1_joints",
+      "role": "Absorve pico de tensão excêntrica/isométrica no bloqueio de cotovelo a 180°."
+    },
+    "Wrist_retinacula": {
+      "name": "Flexores & Retináculo do Punho",
+      "layer": "L1_joints",
+      "role": "Estabiliza o ângulo de inclinação anterior (lean) e previne colapso em extensão."
+    },
+    "Serratus_anterior": {
+      "name": "Serrátil Anterior",
+      "layer": "L2_deep",
+      "role": "Motor primário da protração escapular e empuxo vertical contra a gravidade."
+    },
+    "Rectus_abdominis": {
+      "name": "Reto Abdominal",
+      "layer": "L2_deep",
+      "role": "Sustenta a retroversão pélvica (PPT) e impede hiperextensão lombar."
+    },
+    "Gluteus_maximus": {
+      "name": "Glúteo Máximo",
+      "layer": "L2_deep",
+      "role": "Bloqueia a extensão de quadril e mantém o alinhamento horizontal sem piking."
+    },
+    "Erector_spinae": {
+      "name": "Eretores da Espinha",
+      "layer": "L2_deep",
+      "role": "Co-contração axial posterior sustentando o momento gravitacional das pernas."
+    },
+    "Deltoideus_anterior": {
+      "name": "Deltóide Anterior",
+      "layer": "L3_superficial",
+      "role": "Agonista primário (95–100% MVIC) gerando torque de flexão do ombro."
+    },
+    "Pectoralis_major": {
+      "name": "Peitoral Maior (Clavicular)",
+      "layer": "L3_superficial",
+      "role": "Sinergista de flexão e adução horizontal auxiliando a rigidez da cintura escapular."
+    },
+    "Biceps_brachii": {
+      "name": "Bíceps Braquial",
+      "layer": "L3_superficial",
+      "role": "Estabilizador biarticular anterior do ombro e trava isométrica do cotovelo a 180°."
+    },
+    "Triceps_brachii": {
+      "name": "Tríceps Braquial",
+      "layer": "L3_superficial",
+      "role": "Co-contração antagonista garantindo travamento completo da articulação úmero-ulnar."
+    },
+    "Latissimus_dorsi": {
+      "name": "Grande Dorsal",
+      "layer": "L3_superficial",
+      "role": "Depressão escapular ativa e acoplamento da fáscia toracolombar ao quadril."
+    }
+  },
+  "progressions": {
+    "planche_lean": {
+      "id": "planche_lean",
+      "label": "Planche Lean",
+      "clipTime": 0.1,
+      "leanAngleDeg": 24,
+      "torqueFactor": 0.16,
+      "apparatus": "parallette",
+      "camera": {
+        "position": [2.4, 1.35, 2.3],
+        "target": [0.1, 0.55, 0]
+      },
+      "pose": {
+        "armLeanRad": 0.36,
+        "torsoPitchRad": -0.22,
+        "hipFlexRad": 0.18,
+        "kneeFlexRad": 0.08,
+        "straddleRad": 0.08,
+        "feetOnFloor": true,
+        "comOffsetX": 0.14
+      },
+      "muscleActivation": {
+        "Deltoideus_anterior": 0.62,
+        "Biceps_brachii": 0.58,
+        "Pectoralis_major": 0.48,
+        "Triceps_brachii": 0.45,
+        "Latissimus_dorsi": 0.52,
+        "Serratus_anterior": 0.72,
+        "Rectus_abdominis": 0.65,
+        "Gluteus_maximus": 0.55,
+        "Erector_spinae": 0.50
+      }
+    },
+    "tuck": {
+      "id": "tuck",
+      "label": "Tuck Planche",
+      "clipTime": 0.28,
+      "leanAngleDeg": 32,
+      "torqueFactor": 0.22,
+      "apparatus": "parallette",
+      "camera": {
+        "position": [2.2, 1.35, 2.2],
+        "target": [0.12, 0.72, 0]
+      },
+      "pose": {
+        "armLeanRad": 0.48,
+        "torsoPitchRad": 0.04,
+        "hipFlexRad": 1.65,
+        "kneeFlexRad": 1.85,
+        "straddleRad": 0.12,
+        "feetOnFloor": false,
+        "comOffsetX": 0.18
+      },
+      "muscleActivation": {
+        "Deltoideus_anterior": 0.76,
+        "Biceps_brachii": 0.70,
+        "Pectoralis_major": 0.56,
+        "Triceps_brachii": 0.55,
+        "Latissimus_dorsi": 0.66,
+        "Serratus_anterior": 0.82,
+        "Rectus_abdominis": 0.78,
+        "Gluteus_maximus": 0.52,
+        "Erector_spinae": 0.64
+      }
+    },
+    "adv_tuck": {
+      "id": "adv_tuck",
+      "label": "Advanced Tuck Planche",
+      "clipTime": 0.48,
+      "leanAngleDeg": 38,
+      "torqueFactor": 0.28,
+      "apparatus": "parallette",
+      "camera": {
+        "position": [2.35, 1.35, 2.25],
+        "target": [0.08, 0.74, 0]
+      },
+      "pose": {
+        "armLeanRad": 0.58,
+        "torsoPitchRad": 0.02,
+        "hipFlexRad": 1.15,
+        "kneeFlexRad": 1.55,
+        "straddleRad": 0.14,
+        "feetOnFloor": false,
+        "comOffsetX": 0.24
+      },
+      "muscleActivation": {
+        "Deltoideus_anterior": 0.85,
+        "Biceps_brachii": 0.80,
+        "Pectoralis_major": 0.62,
+        "Triceps_brachii": 0.62,
+        "Latissimus_dorsi": 0.74,
+        "Serratus_anterior": 0.88,
+        "Rectus_abdominis": 0.84,
+        "Gluteus_maximus": 0.70,
+        "Erector_spinae": 0.78
+      }
+    },
+    "straddle": {
+      "id": "straddle",
+      "label": "Straddle Planche",
+      "clipTime": 0.72,
+      "leanAngleDeg": 44,
+      "torqueFactor": 0.34,
+      "apparatus": "parallette",
+      "camera": {
+        "position": [2.5, 1.45, 2.45],
+        "target": [0.05, 0.76, 0]
+      },
+      "pose": {
+        "armLeanRad": 0.68,
+        "torsoPitchRad": 0.0,
+        "hipFlexRad": 0.08,
+        "kneeFlexRad": 0.04,
+        "straddleRad": 0.68,
+        "feetOnFloor": false,
+        "comOffsetX": 0.30
+      },
+      "muscleActivation": {
+        "Deltoideus_anterior": 0.94,
+        "Biceps_brachii": 0.89,
+        "Pectoralis_major": 0.66,
+        "Triceps_brachii": 0.66,
+        "Latissimus_dorsi": 0.82,
+        "Serratus_anterior": 0.92,
+        "Rectus_abdominis": 0.89,
+        "Gluteus_maximus": 0.86,
+        "Erector_spinae": 0.88
+      }
+    },
+    "full_planche": {
+      "id": "full_planche",
+      "label": "Full Planche",
+      "clipTime": 1.0,
+      "leanAngleDeg": 48,
+      "torqueFactor": 0.41,
+      "apparatus": "parallette",
+      "camera": {
+        "position": [2.6, 1.38, 2.4],
+        "target": [0.05, 0.76, 0]
+      },
+      "pose": {
+        "armLeanRad": 0.76,
+        "torsoPitchRad": 0.0,
+        "hipFlexRad": 0.02,
+        "kneeFlexRad": 0.0,
+        "straddleRad": 0.06,
+        "feetOnFloor": false,
+        "comOffsetX": 0.34
+      },
+      "muscleActivation": {
+        "Deltoideus_anterior": 1.0,
+        "Biceps_brachii": 0.94,
+        "Pectoralis_major": 0.68,
+        "Triceps_brachii": 0.68,
+        "Latissimus_dorsi": 0.88,
+        "Serratus_anterior": 0.95,
+        "Rectus_abdominis": 0.92,
+        "Gluteus_maximus": 0.90,
+        "Erector_spinae": 0.92
+      }
+    },
+    "zanetti": {
+      "id": "zanetti",
+      "label": "Zanetti Straight-Arm Press",
+      "clipTime": 0.65,
+      "leanAngleDeg": 30,
+      "torqueFactor": 0.32,
+      "apparatus": "bench",
+      "camera": {
+        "position": [2.25, 1.45, 2.35],
+        "target": [0.1, 0.82, 0]
+      },
+      "pose": {
+        "armLeanRad": -0.05,
+        "torsoPitchRad": 0.55,
+        "hipFlexRad": 0.65,
+        "kneeFlexRad": 1.25,
+        "straddleRad": 0.16,
+        "feetOnFloor": true,
+        "comOffsetX": 0.22,
+        "isZanetti": true
+      },
+      "muscleActivation": {
+        "Deltoideus_anterior": 0.96,
+        "Biceps_brachii": 0.91,
+        "Pectoralis_major": 0.64,
+        "Triceps_brachii": 0.64,
+        "Latissimus_dorsi": 0.72,
+        "Serratus_anterior": 0.74,
+        "Rectus_abdominis": 0.70,
+        "Gluteus_maximus": 0.45,
+        "Erector_spinae": 0.72
+      }
+    },
+    "posterior": {
+      "id": "posterior",
+      "label": "Cadeia Posterior & Escápulas",
+      "clipTime": 1.0,
+      "leanAngleDeg": 48,
+      "torqueFactor": 0.41,
+      "apparatus": "parallette",
+      "camera": {
+        "position": [-2.3, 1.85, 0.9],
+        "target": [0.0, 0.78, 0]
+      },
+      "pose": {
+        "armLeanRad": 0.76,
+        "torsoPitchRad": 0.0,
+        "hipFlexRad": 0.02,
+        "kneeFlexRad": 0.0,
+        "straddleRad": 0.06,
+        "feetOnFloor": false,
+        "comOffsetX": 0.34
+      },
+      "muscleActivation": {
+        "Deltoideus_anterior": 0.92,
+        "Biceps_brachii": 0.88,
+        "Pectoralis_major": 0.62,
+        "Triceps_brachii": 0.65,
+        "Latissimus_dorsi": 0.95,
+        "Serratus_anterior": 0.94,
+        "Rectus_abdominis": 0.86,
+        "Gluteus_maximus": 0.92,
+        "Erector_spinae": 0.96
+      }
+    }
+  }
+}
